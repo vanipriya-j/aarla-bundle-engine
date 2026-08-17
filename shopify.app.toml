@@ -1,0 +1,39 @@
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = ""
+name = "aarla-bundle-engine"
+application_url = "https://shopify.dev/apps/default-app-home"
+embedded = true
+
+[access_scopes]
+# write_discounts: automatic app discount for fixed bundle pricing
+# write_products / read_products: eligibility products
+# write_metaobject_definitions / write_metaobjects: bundle recipe admin
+# read_collections: expand collection eligibility into product IDs for the Function
+scopes = "write_products,read_products,write_discounts,read_discounts,write_metaobject_definitions,write_metaobjects,read_metaobjects,read_collections"
+
+[webhooks]
+api_version = "2026-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = ["app/uninstalled"]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = ["app/scopes_update"]
+
+[auth]
+redirect_urls = ["https://shopify.dev/apps/default-app-home/api/auth"]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+# Discount Function configuration metafield (synced from Bundle metaobjects)
+[discount.metafields.app.bundle_recipes]
+type = "json"
+name = "Aarla Bundle Recipes"
+description = "Expanded bundle slot eligibility + prices for Discount Function validation"
+access.admin = "merchant_read"
+access.storefront = "none"

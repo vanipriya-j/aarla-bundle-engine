@@ -1,0 +1,20 @@
+{% comment %}
+  App embed: cart grouping + remove-whole-bundle helpers.
+  Activate under Theme settings → App embeds.
+{% endcomment %}
+
+<script src="{{ 'aarla-bundle-cart.js' | asset_url }}" defer></script>
+<link rel="stylesheet" href="{{ 'aarla-bundle-engine.css' | asset_url }}">
+
+{% schema %}
+{
+  "name": "Aarla Bundle Cart Helpers",
+  "target": "body",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Groups cart lines that share _bundle_instance and adds Remove Bundle actions. Does not replace Dawn cart — it enhances it."
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,76 @@
+{% comment %}
+  Renders a Bundle Card visually aligned with product-card conventions.
+  Accepts: bundle (metaobject), card_class (optional)
+{% endcomment %}
+
+{% render 'aarla-bundle-availability', bundle: bundle %}
+
+{% liquid
+  assign bundle_name = bundle.name.value | default: bundle.name
+  assign short = bundle.short_description.value | default: bundle.short_description | default: aarla_bundle_slot_labels
+  assign price = bundle.price.value | default: bundle.price
+  assign compare = bundle.compare_at_price.value | default: bundle.compare_at_price
+  assign badge = bundle.badge.value | default: bundle.badge
+  assign image = bundle.image.value | default: bundle.image
+  assign handle = bundle.handle.value | default: bundle.handle
+%}
+
+<article
+  class="aarla-bundle-card {{ card_class }}"
+  data-aarla-bundle-card
+  data-bundle-id="{{ handle | escape }}"
+  data-bundle-available="{{ aarla_bundle_available }}"
+>
+  <a class="aarla-bundle-card__media" href="{{ aarla_bundle_url }}" aria-label="{{ bundle_name | escape }}">
+    {% if image != blank %}
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          loading: 'lazy',
+          widths: '200,300,400,600,800,1000,1200',
+          sizes: '(min-width: 750px) 25vw, 50vw',
+          class: 'aarla-bundle-card__image',
+          alt: bundle_name
+      }}
+    {% else %}
+      <div class="aarla-bundle-card__placeholder" aria-hidden="true"></div>
+    {% endif %}
+    {% if badge != blank %}
+      <span class="aarla-bundle-card__badge">{{ badge | escape }}</span>
+    {% endif %}
+  </a>
+
+  <div class="aarla-bundle-card__content">
+    <h3 class="aarla-bundle-card__title">
+      <a href="{{ aarla_bundle_url }}">{{ bundle_name | escape }}</a>
+    </h3>
+
+    {% if short != blank %}
+      <p class="aarla-bundle-card__summary">{{ short | escape }}</p>
+    {% endif %}
+
+    <div class="aarla-bundle-card__price">
+      {% if price != blank %}
+        <span class="aarla-bundle-card__price-sale">
+          {{ price | times: 100 | money }}
+        </span>
+      {% endif %}
+      {% if compare != blank and compare != price %}
+        <span class="aarla-bundle-card__price-compare">
+          {{ compare | times: 100 | money }}
+        </span>
+      {% endif %}
+    </div>
+
+    {% if aarla_bundle_available %}
+      <a class="aarla-bundle-card__cta button" href="{{ aarla_bundle_url }}">
+        {{ 'aarla.build_your_bundle' | t }}
+      </a>
+    {% else %}
+      <p class="aarla-bundle-card__unavailable" role="status">
+        {{ 'aarla.temporarily_unavailable' | t }}
+      </p>
+    {% endif %}
+  </div>
+</article>

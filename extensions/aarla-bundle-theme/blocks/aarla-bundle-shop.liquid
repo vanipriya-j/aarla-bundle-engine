@@ -1,0 +1,81 @@
+{% liquid
+  assign heading = block.settings.heading | default: 'Build your Aarla bundle'
+  assign subheading = block.settings.subheading
+  assign limit = block.settings.limit | default: 24
+%}
+
+<section class="aarla-bundle-shop" data-aarla-bundle-shop>
+  <header class="aarla-bundle-shop__header">
+    <h1 class="aarla-bundle-shop__title">{{ heading | escape }}</h1>
+    {% if subheading != blank %}
+      <p class="aarla-bundle-shop__subtitle">{{ subheading | escape }}</p>
+    {% endif %}
+  </header>
+
+  <div class="aarla-bundle-shop__grid">
+    {% assign count = 0 %}
+    {% for bundle in shop.metaobjects.aarla_bundle.values %}
+      {% liquid
+        assign active = bundle.active.value | default: bundle.active
+        if active == false
+          continue
+        endif
+        assign count = count | plus: 1
+        if count > limit
+          break
+        endif
+      %}
+      {% render 'aarla-bundle-card', bundle: bundle %}
+    {% else %}
+      {% comment %} App-owned type fallback {% endcomment %}
+      {% for bundle in shop.metaobjects['$app:aarla_bundle'].values %}
+        {% liquid
+          assign active = bundle.active.value | default: bundle.active
+          if active == false
+            continue
+          endif
+          assign count = count | plus: 1
+          if count > limit
+            break
+          endif
+        %}
+        {% render 'aarla-bundle-card', bundle: bundle %}
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  {% if count == 0 and request.design_mode %}
+    <p>No active Aarla Bundles found. Create and publish bundles in the Bundle Engine app.</p>
+  {% endif %}
+</section>
+
+{% schema %}
+{
+  "name": "Aarla Bundle Shop",
+  "target": "section",
+  "stylesheet": "aarla-bundle-engine.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your Aarla bundle"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Curated combinations. You choose what goes inside."
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Max bundles",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 24
+    }
+  ]
+}
+{% endschema %}
