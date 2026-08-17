@@ -1,0 +1,93 @@
+{% comment %}
+  Shared helpers for Aarla Bundle Engine theme blocks.
+  Expects: bundle (metaobject)
+  Assigns: aarla_bundle_available, aarla_bundle_slot_summary, aarla_bundle_url
+{% endcomment %}
+
+{% liquid
+  assign aarla_bundle_available = true
+  assign aarla_bundle_slot_labels = ''
+  assign aarla_bundle_url = bundle.system.url | default: blank
+
+  if aarla_bundle_url == blank and bundle.handle != blank
+    assign aarla_bundle_url = '/bundles/' | append: bundle.handle
+  endif
+
+  assign slots = bundle.slots.value
+  if slots == blank
+    assign slots = bundle.slots
+  endif
+%}
+
+{% if slots != blank %}
+  {% for slot in slots %}
+    {% liquid
+      assign slot_label = slot.name.value | default: slot.name
+      if aarla_bundle_slot_labels == blank
+        assign aarla_bundle_slot_labels = slot_label
+      else
+        assign aarla_bundle_slot_labels = aarla_bundle_slot_labels | append: ' + ' | append: slot_label
+      endif
+
+      assign slot_qty = slot.quantity.value | default: slot.quantity | default: 1 | plus: 0
+      assign slot_required = slot.required.value | default: slot.required
+      if slot_required == blank
+        assign slot_required = true
+      endif
+
+      assign eligible_count = 0
+      assign mode = slot.eligibility_mode.value | default: slot.eligibility_mode | default: 'products'
+      assign products = slot.eligible_products.value | default: slot.eligible_products
+      assign collection = slot.eligible_collection.value | default: slot.eligible_collection
+
+      if mode == 'products' or mode == 'both'
+        if products != blank
+          for product in products
+            if product.available
+              assign eligible_count = eligible_count | plus: 1
+            endif
+          endfor
+        endif
+      endif
+
+      if mode == 'collection' or mode == 'both'
+        if collection != blank
+          for product in collection.products
+            if product.available
+              assign eligible_count = eligible_count | plus: 1
+            endif
+          endfor
+        endif
+      endif
+
+      if slot_required and eligible_count < slot_qty
+        assign aarla_bundle_available = false
+      endif
+    %}
+  {% endfor %}
+{% endif %}
+
+{% liquid
+  assign active = bundle.active.value | default: bundle.active
+  if active == false or active == blank and active != true
+    if bundle.active.value == false
+      assign aarla_bundle_available = false
+    endif
+  endif
+
+  assign now_ts = 'now' | date: '%s' | plus: 0
+  assign starts = bundle.starts_at.value | default: bundle.starts_at
+  assign ends = bundle.ends_at.value | default: bundle.ends_at
+  if starts != blank
+    assign starts_ts = starts | date: '%s' | plus: 0
+    if starts_ts > now_ts
+      assign aarla_bundle_available = false
+    endif
+  endif
+  if ends != blank
+    assign ends_ts = ends | date: '%s' | plus: 0
+    if ends_ts < now_ts
+      assign aarla_bundle_available = false
+    endif
+  endif
+%}

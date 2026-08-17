@@ -1,0 +1,65 @@
+{% comment %}
+  Serializes a bundle + eligible products/variants for the builder JS.
+{% endcomment %}
+
+{% liquid
+  assign handle = bundle.handle.value | default: bundle.handle
+  assign name = bundle.name.value | default: bundle.name
+  assign price = bundle.price.value | default: bundle.price
+  assign compare = bundle.compare_at_price.value | default: bundle.compare_at_price
+  assign slots = bundle.slots.value | default: bundle.slots
+%}
+
+<script type="application/json" data-aarla-bundle-json>
+{
+  "id": {{ handle | json }},
+  "name": {{ name | json }},
+  "price": {{ price | json }},
+  "compareAtPrice": {{ compare | json }},
+  "currency": {{ cart.currency.iso_code | json }},
+  "moneyFormat": {{ shop.money_format | json }},
+  "slots": [
+    {% if slots != blank %}
+      {% for slot in slots %}
+        {% liquid
+          assign mode = slot.eligibility_mode.value | default: slot.eligibility_mode | default: 'products'
+          assign products = slot.eligible_products.value | default: slot.eligible_products
+          assign collection = slot.eligible_collection.value | default: slot.eligible_collection
+          assign product_list = ''
+        %}
+        {
+          "id": {{ slot.slot_id.value | default: slot.slot_id | json }},
+          "name": {{ slot.name.value | default: slot.name | json }},
+          "label": {{ slot.label.value | default: slot.label | json }},
+          "quantity": {{ slot.quantity.value | default: slot.quantity | default: 1 }},
+          "minSelections": {{ slot.min_selections.value | default: slot.min_selections | default: slot.quantity.value | default: 1 }},
+          "maxSelections": {{ slot.max_selections.value | default: slot.max_selections | default: slot.quantity.value | default: 1 }},
+          "required": {{ slot.required.value | default: slot.required | default: true | json }},
+          "allowDuplicates": {{ slot.allow_duplicates.value | default: slot.allow_duplicates | default: false | json }},
+          "products": [
+            {% assign rendered = 0 %}
+            {% if mode == 'products' or mode == 'both' %}
+              {% if products != blank %}
+                {% for product in products %}
+                  {% if rendered > 0 %},{% endif %}
+                  {% render 'aarla-bundle-product-json', product: product %}
+                  {% assign rendered = rendered | plus: 1 %}
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+            {% if mode == 'collection' or mode == 'both' %}
+              {% if collection != blank %}
+                {% for product in collection.products limit: 40 %}
+                  {% if rendered > 0 %},{% endif %}
+                  {% render 'aarla-bundle-product-json', product: product %}
+                  {% assign rendered = rendered | plus: 1 %}
+                {% endfor %}
+              {% endif %}
+            {% endif %}
+          ]
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    {% endif %}
+  ]
+}
+</script>

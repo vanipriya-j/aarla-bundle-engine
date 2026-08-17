@@ -1,0 +1,426 @@
+/* Aarla Bundle Engine — storefront styles
+   Uses theme tokens when available; falls back to sensible neutrals.
+   Avoids purple-gradient / cream-serif AI clichés. */
+
+:root {
+  --aarla-bundle-ink: #1c1917;
+  --aarla-bundle-muted: #57534e;
+  --aarla-bundle-line: #e7e5e4;
+  --aarla-bundle-surface: #fafaf9;
+  --aarla-bundle-accent: #0f766e;
+  --aarla-bundle-accent-ink: #f0fdfa;
+  --aarla-bundle-danger: #9f1239;
+  --aarla-bundle-radius: 0;
+  --aarla-bundle-gap: 1rem;
+  --aarla-bundle-font: var(--font-body-family, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  --aarla-bundle-display: var(--font-heading-family, Georgia, "Times New Roman", serif);
+}
+
+.aarla-bundle-card,
+.aarla-bundle-builder,
+.aarla-bundle-shop,
+.aarla-merch-grid {
+  color: var(--aarla-bundle-ink);
+  font-family: var(--aarla-bundle-font);
+}
+
+.aarla-bundle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+}
+
+.aarla-bundle-card__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--aarla-bundle-surface);
+}
+
+.aarla-bundle-card__image,
+.aarla-bundle-card__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aarla-bundle-card__badge {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  padding: 0.35rem 0.55rem;
+  background: var(--aarla-bundle-ink);
+  color: #fff;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.aarla-bundle-card__title {
+  font-family: var(--aarla-bundle-display);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.aarla-bundle-card__title a,
+.aarla-merch-product-card__title a,
+.aarla-merch-collection-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.aarla-bundle-card__summary {
+  margin: 0;
+  color: var(--aarla-bundle-muted);
+  font-size: 0.92rem;
+}
+
+.aarla-bundle-card__price {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.aarla-bundle-card__price-compare {
+  color: var(--aarla-bundle-muted);
+  text-decoration: line-through;
+}
+
+.aarla-bundle-card__cta,
+.aarla-bundle-builder__cta,
+.aarla-product__button,
+.aarla-variant {
+  min-height: 44px;
+}
+
+.aarla-bundle-card__cta,
+.aarla-bundle-builder__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem 1.1rem;
+  background: var(--aarla-bundle-accent);
+  color: var(--aarla-bundle-accent-ink);
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.aarla-bundle-card__cta:hover,
+.aarla-bundle-builder__cta:hover {
+  transform: translateY(-1px);
+}
+
+.aarla-bundle-builder__cta:disabled,
+.aarla-bundle-card__cta[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.aarla-bundle-card__unavailable,
+.aarla-bundle-builder__unavailable,
+.aarla-product__soldout {
+  color: var(--aarla-bundle-danger);
+  font-size: 0.9rem;
+}
+
+.aarla-bundle-shop__header,
+.aarla-bundle-builder__header {
+  margin-bottom: 1.5rem;
+}
+
+.aarla-bundle-shop__title,
+.aarla-bundle-builder__title {
+  font-family: var(--aarla-bundle-display);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0 0 0.35rem;
+}
+
+.aarla-bundle-shop__subtitle,
+.aarla-bundle-builder__subtitle {
+  color: var(--aarla-bundle-muted);
+  margin: 0;
+}
+
+.aarla-bundle-shop__grid,
+.aarla-merch-grid__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--aarla-bundle-gap);
+}
+
+@media (min-width: 750px) {
+  .aarla-bundle-shop__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .aarla-merch-grid__items {
+    grid-template-columns: repeat(var(--aarla-merch-columns, 2), minmax(0, 1fr));
+  }
+}
+
+.aarla-bundle-builder {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 990px) {
+  .aarla-bundle-builder {
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+    align-items: start;
+  }
+
+  .aarla-bundle-builder__header {
+    grid-column: 1 / -1;
+  }
+
+  .aarla-bundle-builder__summary {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+.aarla-bundle-builder__badge {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--aarla-bundle-accent);
+}
+
+.aarla-bundle-builder__price {
+  font-size: 1.4rem;
+  margin: 0.75rem 0 0;
+}
+
+.aarla-slot {
+  padding: 1rem 0 1.25rem;
+  border-top: 1px solid var(--aarla-bundle-line);
+  animation: aarla-fade-up 280ms ease both;
+}
+
+.aarla-slot__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 0.85rem;
+}
+
+.aarla-slot__title {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.aarla-slot__progress {
+  margin: 0;
+  color: var(--aarla-bundle-muted);
+  font-size: 0.85rem;
+}
+
+.aarla-slot__products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 750px) {
+  .aarla-slot__products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.aarla-product__button {
+  width: 100%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  position: relative;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.aarla-product__button:focus-visible,
+.aarla-variant:focus-visible,
+.aarla-bundle-builder__cta:focus-visible {
+  outline: 2px solid var(--aarla-bundle-accent);
+  outline-offset: 2px;
+}
+
+.aarla-product.is-selected .aarla-product__button {
+  border-color: var(--aarla-bundle-ink);
+}
+
+.aarla-product__image {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  object-fit: cover;
+  background: var(--aarla-bundle-surface);
+  display: block;
+}
+
+.aarla-product__title {
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.aarla-product__check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--aarla-bundle-ink);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.aarla-product__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.aarla-variant {
+  border: 1px solid var(--aarla-bundle-line);
+  background: #fff;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.aarla-variant.is-selected {
+  border-color: var(--aarla-bundle-ink);
+  background: var(--aarla-bundle-ink);
+  color: #fff;
+}
+
+.aarla-bundle-builder__summary {
+  border: 1px solid var(--aarla-bundle-line);
+  padding: 1rem;
+  background: var(--aarla-bundle-surface);
+}
+
+.aarla-bundle-builder__summary-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.aarla-bundle-builder__summary-list {
+  margin: 0 0 1rem;
+  padding-left: 1rem;
+}
+
+.aarla-bundle-builder__totals {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.aarla-bundle-builder__totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.aarla-bundle-builder__totals dt {
+  color: var(--aarla-bundle-muted);
+}
+
+.aarla-bundle-builder__cta {
+  width: 100%;
+}
+
+.aarla-bundle-builder__status {
+  min-height: 1.25rem;
+  margin: 0.75rem 0 0;
+  color: var(--aarla-bundle-muted);
+}
+
+.aarla-merch-product-card,
+.aarla-merch-collection-card,
+.aarla-merch-editorial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.aarla-merch-product-card__media,
+.aarla-merch-collection-card__media,
+.aarla-merch-editorial-card__media {
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--aarla-bundle-surface);
+}
+
+.aarla-merch-product-card__image,
+.aarla-merch-collection-card__image,
+.aarla-merch-editorial-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aarla-cart-bundle-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--aarla-bundle-line);
+  margin-bottom: 0.75rem;
+}
+
+.aarla-cart-bundle-bar__remove {
+  min-height: 44px;
+  border: 1px solid var(--aarla-bundle-line);
+  background: transparent;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+@keyframes aarla-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aarla-slot,
+  .aarla-bundle-card__cta,
+  .aarla-bundle-builder__cta,
+  .aarla-product__button {
+    animation: none !important;
+    transition: none !important;
+  }
+}

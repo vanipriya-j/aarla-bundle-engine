@@ -1,0 +1,30 @@
+{% liquid
+  assign bundle = block.settings.bundle
+%}
+
+{% if bundle == blank %}
+  {% if request.design_mode %}
+    <div class="aarla-bundle-card aarla-bundle-card--placeholder">
+      <p>Select an Aarla Bundle in the block settings.</p>
+    </div>
+  {% endif %}
+{% else %}
+  {% render 'aarla-bundle-card', bundle: bundle %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Aarla Bundle Card",
+  "target": "section",
+  "stylesheet": "aarla-bundle-engine.css",
+  "javascript": "aarla-bundle-engine.js",
+  "settings": [
+    {
+      "type": "metaobject",
+      "id": "bundle",
+      "label": "Bundle",
+      "metaobject_type": "$app:aarla_bundle"
+    }
+  ]
+}
+{% endschema %}

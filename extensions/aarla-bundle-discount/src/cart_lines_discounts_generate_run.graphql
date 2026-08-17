@@ -1,0 +1,40 @@
+query CartInput {
+  cart {
+    lines {
+      id
+      quantity
+      cost {
+        subtotalAmount {
+          amount
+        }
+      }
+      bundleInstance: attribute(key: "_bundle_instance") {
+        value
+      }
+      bundleId: attribute(key: "_bundle_id") {
+        value
+      }
+      bundleSlot: attribute(key: "_bundle_slot") {
+        value
+      }
+      bundlePrice: attribute(key: "_bundle_price") {
+        value
+      }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          product {
+            id
+          }
+        }
+      }
+    }
+  }
+  discount {
+    discountClasses
+    metafield(namespace: "$app", key: "bundle_recipes") {
+      value
+    }
+  }
+}

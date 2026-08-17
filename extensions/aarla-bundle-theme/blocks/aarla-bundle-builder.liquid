@@ -1,0 +1,100 @@
+{% liquid
+  assign bundle = block.settings.bundle
+  if bundle == blank and metaobject != blank
+    if metaobject.system.type contains 'aarla_bundle'
+      assign bundle = metaobject
+    endif
+  endif
+%}
+
+{% if bundle == blank %}
+  {% if request.design_mode %}
+    <div class="aarla-bundle-builder aarla-bundle-builder--placeholder">
+      <p>Select a Bundle, or place this block on an Aarla Bundle metaobject template.</p>
+    </div>
+  {% endif %}
+{% else %}
+  {% render 'aarla-bundle-availability', bundle: bundle %}
+  {% liquid
+    assign bundle_name = bundle.name.value | default: bundle.name
+    assign price = bundle.price.value | default: bundle.price
+    assign compare = bundle.compare_at_price.value | default: bundle.compare_at_price
+    assign badge = bundle.badge.value | default: bundle.badge
+    assign handle = bundle.handle.value | default: bundle.handle
+  %}
+
+  <section
+    class="aarla-bundle-builder"
+    data-aarla-bundle-builder
+    data-bundle-id="{{ handle | escape }}"
+    aria-labelledby="aarla-bundle-builder-title-{{ block.id }}"
+  >
+    <header class="aarla-bundle-builder__header">
+      {% if badge != blank %}
+        <p class="aarla-bundle-builder__badge">{{ badge | escape }}</p>
+      {% endif %}
+      <h1 id="aarla-bundle-builder-title-{{ block.id }}" class="aarla-bundle-builder__title">
+        {{ bundle_name | escape }}
+      </h1>
+      <p class="aarla-bundle-builder__subtitle">{{ 'aarla.build_your_bundle' | t }}</p>
+      <p class="aarla-bundle-builder__price" data-aarla-bundle-price>
+        {{ price | times: 100 | money }}
+      </p>
+      {% unless aarla_bundle_available %}
+        <p class="aarla-bundle-builder__unavailable" role="status">
+          {{ 'aarla.temporarily_unavailable' | t }}
+        </p>
+      {% endunless %}
+    </header>
+
+    {% render 'aarla-bundle-data', bundle: bundle %}
+
+    <div class="aarla-bundle-builder__slots" data-aarla-slots></div>
+
+    <aside class="aarla-bundle-builder__summary" data-aarla-summary aria-live="polite">
+      <h2 class="aarla-bundle-builder__summary-title">{{ 'aarla.your_bundle' | t }}</h2>
+      <ul class="aarla-bundle-builder__summary-list" data-aarla-summary-list></ul>
+      <dl class="aarla-bundle-builder__totals">
+        <div>
+          <dt>{{ 'aarla.retail_value' | t }}</dt>
+          <dd data-aarla-retail>—</dd>
+        </div>
+        <div>
+          <dt>{{ 'aarla.bundle_price' | t }}</dt>
+          <dd data-aarla-bundle-total>{{ price | times: 100 | money }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'aarla.you_save' | t }}</dt>
+          <dd data-aarla-savings>—</dd>
+        </div>
+      </dl>
+      <button
+        type="button"
+        class="aarla-bundle-builder__cta button"
+        data-aarla-add-bundle
+        disabled
+        {% unless aarla_bundle_available %}disabled{% endunless %}
+      >
+        {{ 'aarla.add_bundle' | t }}
+      </button>
+      <p class="aarla-bundle-builder__status" data-aarla-status role="status"></p>
+    </aside>
+  </section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Aarla Bundle Builder",
+  "target": "section",
+  "stylesheet": "aarla-bundle-engine.css",
+  "javascript": "aarla-bundle-engine.js",
+  "settings": [
+    {
+      "type": "metaobject",
+      "id": "bundle",
+      "label": "Bundle (optional if on metaobject template)",
+      "metaobject_type": "$app:aarla_bundle"
+    }
+  ]
+}
+{% endschema %}

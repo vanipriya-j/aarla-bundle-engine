@@ -1,0 +1,4 @@
+{
+  "name": "Aarla Bundle Discount",
+  "description": "Applies fixed bundle pricing when a valid Aarla bundle instance is in the cart."
+}

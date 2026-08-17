@@ -1,0 +1,19 @@
+{
+  "aarla": {
+    "bundle_engine": "Aarla Bundle Engine",
+    "build_your_bundle": "Build your bundle",
+    "add_bundle": "Add bundle",
+    "temporarily_unavailable": "Temporarily unavailable",
+    "retail_value": "Retail value",
+    "bundle_price": "Bundle price",
+    "you_save": "You save",
+    "selected_of": "Selected {{ current }} / {{ required }}",
+    "your_bundle": "Your bundle",
+    "sold_out": "Sold out",
+    "choose_size": "Choose size",
+    "remove_bundle": "Remove bundle",
+    "bundle_shop_heading": "Build your Aarla bundle",
+    "bundle_shop_subheading": "Curated combinations. You choose what goes inside.",
+    "view_collection": "View collection"
+  }
+}

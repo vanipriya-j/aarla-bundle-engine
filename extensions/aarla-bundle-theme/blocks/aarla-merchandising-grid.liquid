@@ -1,0 +1,308 @@
+{% comment %}
+  Mixed merchandising grid as an app block (no Dawn fork required).
+  Supports up to 8 cells: product | bundle | collection | editorial.
+{% endcomment %}
+
+<section class="aarla-merch-grid" data-aarla-merch-grid style="--aarla-merch-columns: {{ block.settings.columns | default: 2 }};">
+  {% if block.settings.heading != blank %}
+    <h2 class="aarla-merch-grid__heading">{{ block.settings.heading | escape }}</h2>
+  {% endif %}
+
+  <div class="aarla-merch-grid__items">
+    {% for i in (1..8) %}
+      {% liquid
+        assign type_key = 'item_' | append: i | append: '_type'
+        assign product_key = 'item_' | append: i | append: '_product'
+        assign bundle_key = 'item_' | append: i | append: '_bundle'
+        assign collection_key = 'item_' | append: i | append: '_collection'
+        assign image_key = 'item_' | append: i | append: '_image'
+        assign heading_key = 'item_' | append: i | append: '_heading'
+        assign copy_key = 'item_' | append: i | append: '_copy'
+        assign url_key = 'item_' | append: i | append: '_url'
+
+        assign item_type = block.settings[type_key]
+        if item_type == blank or item_type == 'none'
+          continue
+        endif
+      %}
+
+      <div class="aarla-merch-grid__item" data-type="{{ item_type }}">
+        {% case item_type %}
+          {% when 'product' %}
+            {% assign product = block.settings[product_key] %}
+            {% if product != blank %}
+              <article class="aarla-merch-product-card">
+                <a href="{{ product.url }}" class="aarla-merch-product-card__media">
+                  {% if product.featured_media %}
+                    {{
+                      product.featured_media.preview_image
+                      | image_url: width: 1000
+                      | image_tag: loading: 'lazy', class: 'aarla-merch-product-card__image', alt: product.title
+                    }}
+                  {% endif %}
+                </a>
+                <h3 class="aarla-merch-product-card__title">
+                  <a href="{{ product.url }}">{{ product.title | escape }}</a>
+                </h3>
+                <div class="aarla-merch-product-card__price">
+                  {{ product.price | money }}
+                </div>
+              </article>
+            {% endif %}
+
+          {% when 'bundle' %}
+            {% assign bundle = block.settings[bundle_key] %}
+            {% if bundle != blank %}
+              {% render 'aarla-bundle-card', bundle: bundle %}
+            {% endif %}
+
+          {% when 'collection' %}
+            {% assign collection = block.settings[collection_key] %}
+            {% if collection != blank %}
+              <article class="aarla-merch-collection-card">
+                <a href="{{ collection.url }}" class="aarla-merch-collection-card__media">
+                  {% if collection.featured_image %}
+                    {{
+                      collection.featured_image
+                      | image_url: width: 1000
+                      | image_tag: loading: 'lazy', class: 'aarla-merch-collection-card__image', alt: collection.title
+                    }}
+                  {% endif %}
+                </a>
+                <h3 class="aarla-merch-collection-card__title">
+                  <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+                </h3>
+                <a class="aarla-merch-collection-card__cta" href="{{ collection.url }}">
+                  {{ 'aarla.view_collection' | t }}
+                </a>
+              </article>
+            {% endif %}
+
+          {% when 'editorial' %}
+            <article class="aarla-merch-editorial-card">
+              {% if block.settings[image_key] != blank %}
+                <div class="aarla-merch-editorial-card__media">
+                  {{
+                    block.settings[image_key]
+                    | image_url: width: 1200
+                    | image_tag: loading: 'lazy', class: 'aarla-merch-editorial-card__image', alt: block.settings[heading_key]
+                  }}
+                </div>
+              {% endif %}
+              {% if block.settings[heading_key] != blank %}
+                <h3 class="aarla-merch-editorial-card__title">{{ block.settings[heading_key] | escape }}</h3>
+              {% endif %}
+              {% if block.settings[copy_key] != blank %}
+                <p class="aarla-merch-editorial-card__copy">{{ block.settings[copy_key] | escape }}</p>
+              {% endif %}
+              {% if block.settings[url_key] != blank %}
+                <a class="aarla-merch-editorial-card__cta" href="{{ block.settings[url_key] }}">Explore</a>
+              {% endif %}
+            </article>
+        {% endcase %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Aarla Merchandising Grid",
+  "target": "section",
+  "stylesheet": "aarla-bundle-engine.css",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "Item 1"
+    },
+    {
+      "type": "select",
+      "id": "item_1_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_1_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_1_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_1_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_1_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_1_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_1_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_1_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 2" },
+    {
+      "type": "select",
+      "id": "item_2_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_2_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_2_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_2_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_2_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_2_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_2_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_2_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 3" },
+    {
+      "type": "select",
+      "id": "item_3_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_3_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_3_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_3_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_3_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_3_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_3_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_3_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 4" },
+    {
+      "type": "select",
+      "id": "item_4_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_4_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_4_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_4_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_4_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_4_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_4_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_4_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 5" },
+    {
+      "type": "select",
+      "id": "item_5_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_5_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_5_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_5_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_5_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_5_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_5_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_5_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 6" },
+    {
+      "type": "select",
+      "id": "item_6_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_6_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_6_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_6_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_6_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_6_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_6_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_6_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 7" },
+    {
+      "type": "select",
+      "id": "item_7_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_7_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_7_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_7_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_7_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_7_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_7_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_7_url", "label": "Editorial URL" },
+
+    { "type": "header", "content": "Item 8" },
+    {
+      "type": "select",
+      "id": "item_8_type",
+      "label": "Type",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "product", "label": "Product" },
+        { "value": "bundle", "label": "Bundle" },
+        { "value": "collection", "label": "Collection" },
+        { "value": "editorial", "label": "Editorial" }
+      ],
+      "default": "none"
+    },
+    { "type": "product", "id": "item_8_product", "label": "Product" },
+    { "type": "metaobject", "id": "item_8_bundle", "label": "Bundle", "metaobject_type": "$app:aarla_bundle" },
+    { "type": "collection", "id": "item_8_collection", "label": "Collection" },
+    { "type": "image_picker", "id": "item_8_image", "label": "Editorial image" },
+    { "type": "text", "id": "item_8_heading", "label": "Editorial heading" },
+    { "type": "textarea", "id": "item_8_copy", "label": "Editorial copy" },
+    { "type": "url", "id": "item_8_url", "label": "Editorial URL" }
+  ]
+}
+{% endschema %}
